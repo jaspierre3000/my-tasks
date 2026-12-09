@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Tora Tasks</title>
+  <style>
+    body { font-family: sans-serif; max-width: 480px; margin: 2rem auto; }
+    li { display: flex; gap: .5rem; align-items: center; margin: .4rem 0; }
+    .done span { text-decoration: line-through; color: gray; }
+    span { flex: 1; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <h1>Tora Tasks</h1>
+  <input id="title" placeholder="New task">
+  <button id="add">Add</button>
+  <ul id="list"></ul>
+
+  <script>
+    const list = document.getElementById("list");
+    const input = document.getElementById("title");
+
+    async function load() {
+      const tasks = await (await fetch("/api/tasks")).json();
+      list.innerHTML = "";
+      for (const t of tasks) {
+        const li = document.createElement("li");
+        if (t.done) li.className = "done";
+
+        const span = document.createElement("span");
+        span.textContent = t.title;
+        span.onclick = async () => {
+          await fetch(`/api/tasks/${t.id}`, { method: "PATCH" });
+          load();
+        };
+
+        const del = document.createElement("button");
+        del.textContent = "Delete";
+        del.onclick = async () => {
+          await fetch(`/api/tasks/${t.id}`, { method: "DELETE" });
+          load();
+        };
+
+        li.append(span, del);
+        list.append(li);
+      }
+    }
+
+    document.getElementById("add").onclick = async () => {
+      if (!input.value.trim()) return;
+      await fetch("/api/tasks", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title: input.value })
+      });
+      input.value = "";
+      load();
+    };
+
+    load();
+  </script>
+</body>
+</html>
