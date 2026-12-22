@@ -1,10 +1,104 @@
 This One's a Classic
+# Tora Tasks
 
-This is my first deployment in Azure App Service: A simple to-do list. The classic first project for anyone learning to make apps. I utilize three different Azure services in this project:
-1. Azure App Service
-2. Azure Cosmos DB
-3. GitHub Actions
+This is my first deployment in Azure App Service: A simple task-list web app built with Python and Flask, deployed on Microsoft Azure with data stored in Cosmos DB.
 
+**Live demo:** (https://toratasks-e6dseshde0erezf3.westus3-01.azurewebsites.net/) *(may be offline to save costs)*
+
+![Screenshot of the app](docs/screenshot.png)
+
+## Features
+
+- Add, complete, and delete tasks
+- Tasks persist in a cloud database across restarts
+- Automatic redeployment on every push to `main`
+
+## Architecture
+
+```
+Browser ──► Azure App Service (Flask + gunicorn) ──► Azure Cosmos DB (NoSQL)
+                      ▲
+GitHub (main) ──► GitHub Actions ──┘
+```
+
+## Tech stack
+
+| Layer | Technology |
+|---|---|
+| Backend | Python 3, Flask, gunicorn |
+| Frontend | HTML, CSS, vanilla JavaScript |
+| Database | Azure Cosmos DB for NoSQL |
+| Hosting | Azure App Service (Linux) |
+| CI/CD | GitHub Actions via App Service Deployment Center |
+
+## Project structure
+
+```
+my-tasks/
+├── app.py              # Flask app and API routes
+├── requirements.txt    # Python dependencies
+├── public/
+│   └── index.html      # Front end
+└── .gitignore
+```
+
+## API
+
+| Method | Route | Description |
+|---|---|---|
+| GET | `/api/tasks` | List all tasks |
+| POST | `/api/tasks` | Create a task |
+| PATCH | `/api/tasks/<id>` | Toggle complete |
+| DELETE | `/api/tasks/<id>` | Delete a task |
+
+## Run locally
+
+1. Clone the repo and create a virtual environment:
+   ```bash
+   git clone https://github.com/jaspierre3000/my-tasks.git
+   cd my-tasks
+   python -m venv .venv
+   .venv\Scripts\activate
+   pip install -r requirements.txt
+   ```
+2. Create a `.env` file (see Configuration below).
+3. Start the app:
+   ```bash
+   python app.py
+   ```
+4. Open http://127.0.0.1:5000.
+
+## Configuration
+
+| Variable | Description |
+|---|---|
+| `COSMOS_ENDPOINT` | URI of my Cosmos DB account |
+| `COSMOS_KEY` | Primary key for the account |
+
+Locally these live in a `.env` file, which is excluded from Git. On Azure they are set as App Service environment variables.
+
+## Deployment
+
+1. Create an App Service (Python, Linux) and a Cosmos DB account.
+2. Add the environment variables above in the App Service settings.
+3. Set the startup command to `gunicorn --bind=0.0.0.0 app:app`.
+4. Connect the repo in **Deployment Center**. Every push to `main` redeploys.
+
+## What I learned
+
+- Hosting a Flask app on App Service and connecting it to a managed database
+- Keeping secrets out of source control (`.gitignore`, environment variables)
+- Setting up CI/CD with GitHub Actions
+- Debugging deployments with log streams, such as a startup failure caused by missing environment variables
+
+## Roadmap
+
+- [ ] Replace the account key with a managed identity
+- [ ] Add monitoring with Application Insights
+- [ ] Add user sign-in with Microsoft Entra ID
+- [ ] Add automated tests
+
+## Stream of consciousness
 This was a good way to refamiliarize myself with Git, Python, and VS Code on top of learning how to practically use Azure services in my studies for upcoming certifications. 
 
 I started out by configuring my dev environment using Python 3.14 in VS Code, creating the app.py and index.html files, and running locally. I ran into some issues with Flask but all we needed to do to resolve was change the interpreter. After verifying that the application worked I started working on my first deployment in Azure. 
